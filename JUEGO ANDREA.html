@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BREAKOUT: LA MAZMORRA DEL DRAGÓN CATASTRAL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #090d16 0%, #111827 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #1f2937;
+            border: 3px solid #f59e0b;
+            border-radius: 16px;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: #fbbf24;
+            font-size: 22px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+        }
+
+        h2 {
+            font-size: 16px;
+            color: #f1f5f9;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+
+        .btn {
+            background-color: #d97706;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 8px 0;
+            width: 100%;
+            display: block;
+        }
+
+        .btn:hover {
+            background-color: #b45309;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #4b5563;
+        }
+
+        .btn-secondary:hover {
+            background-color: #374151;
+        }
+
+        .btn-excel {
+            background-color: #10b981;
+        }
+
+        .btn-excel:hover {
+            background-color: #059669;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 2px solid #fbbf24;
+            background-color: #111827;
+            color: white;
+            font-size: 14px;
+            text-align: center;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* GAME CANVAS & HUD */
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            border-radius: 8px;
+            border: 2px solid #374151;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 200px;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #111827;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .gems-bar {
+            display: flex;
+            gap: 6px;
+        }
+
+        .gem-icon {
+            font-size: 18px;
+            opacity: 0.25;
+            transition: all 0.5s ease;
+        }
+
+        .gem-icon.acquired {
+            opacity: 1;
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 5px #38bdf8);
+        }
+
+        .question-box {
+            background-color: #111827;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .question-title {
+            color: #60a5fa;
+            font-size: 12px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 13px;
+            color: #f8fafc;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #374151;
+            color: white;
+            border: 2px solid #4b5563;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.3;
+        }
+
+        .option-btn:hover {
+            background-color: #4b5563;
+            border-color: #fbbf24;
+        }
+
+        .option-btn.correct-highlight {
+            background-color: #059669 !important;
+            border-color: #34d399 !important;
+            color: #ffffff !important;
+        }
+
+        .option-btn.wrong-highlight {
+            background-color: #dc2626 !important;
+            border-color: #f87171 !important;
+            color: #ffffff !important;
+        }
+
+        .feedback-banner {
+            display: none;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .feedback-banner.correct {
+            display: block;
+            background-color: #065f46;
+            color: #34d399;
+            border: 1px solid #059669;
+        }
+
+        .feedback-banner.wrong {
+            display: block;
+            background-color: #991b1b;
+            color: #fca5a5;
+            border: 1px solid #dc2626;
+        }
+
+        /* RESULT & TABLE STYLES */
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .badge-win {
+            background-color: #059669;
+            color: white;
+        }
+
+        .badge-lose {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .stats-card {
+            background-color: #111827;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #1f2937;
+            font-size: 12px;
+        }
+
+        .stats-row:last-child {
+            border-bottom: none;
+        }
+
+        .review-box {
+            background-color: #111827;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .review-item {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #1f2937;
+            font-size: 11px;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        /* TABLA DE POSICIONES */
+        .table-container {
+            max-height: 250px;
+            overflow-y: auto;
+            margin: 15px 0;
+            border: 1px solid #374151;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #111827;
+            color: #fbbf24;
+            padding: 10px;
+            position: sticky;
+            top: 0;
+            border-bottom: 2px solid #374151;
+        }
+
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #1f2937;
+            color: #cbd5e1;
+        }
+
+        tr:nth-child(even) {
+            background-color: #111827;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- PANTALLA 1: BIENVENIDA E INGRESO -->
+    <div id="screen-welcome" class="screen active">
+        <h1>BREAKOUT: LA MAZMORRA DEL DRAGÓN CATASTRAL</h1>
+        <div style="font-size: 50px; margin: 10px 0;">🤺 ⚔️ 🐉</div>
+        <p>TOMA EL ROL DEL <strong>CABALLERO CATASTRAL</strong> Y ENFRENTA AL DRAGÓN QUE CUSTODIA LA SALIDA DE LA MAZMORRA.</p>
+        <p style="color: #fbbf24; font-weight: bold;">RESPONDE LAS 5 PREGUNTAS DEL JUEGO. SI REÚNES AL MENOS <strong>4 DE LAS 5 GEMAS DEL SABER</strong>, ¡EL CABALLERO DERROTARÁ AL DRAGÓN! DE LO CONTRARIO, ¡EL DRAGÓN LO INCINERARÁ!</p>
+        
+        <input type="text" id="player-name" placeholder="INGRESA TU NOMBRE COMPLETO..." onkeypress="if(event.key==='Enter') event.preventDefault();">
+
+        <h2>SELECCIONA TU GERENCIA O SUBGERENCIA:</h2>
+        <button class="btn" onclick="startGame('GCAC')">GERENCIA COMERCIAL Y ATENCIÓN AL CIUDADANO (GCAC)</button>
+        <button class="btn btn-secondary" onclick="startGame('SPAC')">SUBGERENCIA DE PARTICIPACIÓN Y ATENCIÓN AL CIUDADANO (SPAC)</button>
+        
+        <button class="btn btn-secondary" style="margin-top: 15px;" onclick="showLeaderboardScreen()">🏆 VER TABLA DE POSICIONES GENERAL</button>
+    </div>
+
+    <!-- PANTALLA 2: JUEGO CON CANVAS Y GEMAS -->
+    <div id="screen-game" class="screen">
+        <div class="hud">
+            <div>JUGADOR: <span id="hud-name" style="color: #fbbf24;"></span></div>
+            <div class="gems-bar">
+                <span>GEMAS:</span>
+                <span id="gem-1" class="gem-icon">💎</span>
+                <span id="gem-2" class="gem-icon">💎</span>
+                <span id="gem-3" class="gem-icon">💎</span>
+                <span id="gem-4" class="gem-icon">💎</span>
+                <span id="gem-5" class="gem-icon">💎</span>
+            </div>
+            <div id="timer">TIEMPO: 0S</div>
+        </div>
+
+        <div id="canvas-container">
+            <canvas id="battleCanvas" width="750" height="200"></canvas>
+        </div>
+
+        <div id="feedback-banner" class="feedback-banner"></div>
+
+        <div class="question-box">
+            <div class="question-title" id="question-number">ENIGMA 1 DE 5</div>
+            <div class="question-text" id="question-text">CARGANDO PREGUNTA...</div>
+        </div>
+
+        <div class="options-grid" id="options-container">
+            <!-- Opciones generadas dinámicamente -->
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: RESULTADO FINAL DE LA PARTIDA -->
+    <div id="screen-result" class="screen">
+        <h1 id="result-title">¡RESULTADO DE LA BATALLA!</h1>
+        <div id="result-badge" class="badge"></div>
+
+        <div id="canvas-result-container" style="margin: 15px 0;">
+            <canvas id="finalBattleCanvas" width="750" height="200" style="border-radius: 8px; border: 2px solid #374151; background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); width: 100%; height: 200px;"></canvas>
+        </div>
+
+        <div class="stats-card">
+            <div class="stats-row"><span>JUGADOR:</span><strong id="res-name"></strong></div>
+            <div class="stats-row"><span>ÁREA / SUBGERENCIA:</span><strong id="res-area"></strong></div>
+            <div class="stats-row"><span>GEMAS RECOLECTADAS:</span><strong id="res-gems"></strong></div>
+            <div class="stats-row"><span>PUNTAJE FINAL:</span><strong id="res-score"></strong></div>
+            <div class="stats-row"><span>TIEMPO TOTAL:</span><strong id="res-time"></strong></div>
+        </div>
+
+        <h2>REVISIÓN DE RESPUESTAS Y SOLUCIONES:</h2>
+        <div class="review-box" id="review-container">
+            <!-- Se carga el resumen de respuestas aquí -->
+        </div>
+
+        <button class="btn" onclick="showLeaderboardScreen()">🏆 VER TABLA DE POSICIONES</button>
+        <button class="btn btn-secondary" onclick="restartGame()">JUGAR DE NUEVO</button>
+    </div>
+
+    <!-- PANTALLA 4: TABLA DE POSICIONES Y EXPORTACIÓN A EXCEL -->
+    <div id="screen-leaderboard" class="screen">
+        <h1>🏆 TABLA DE POSICIONES GENERAL</h1>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>NOMBRE</th>
+                        <th>ÁREA</th>
+                        <th>GEMAS</th>
+                        <th>PUNTOS</th>
+                        <th>TIEMPO</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    <!-- Registros dinámicos -->
+                </tbody>
+            </table>
+        </div>
+
+        <button class="btn btn-excel" onclick="exportToCSV()">📥 DESCARGAR RESULTADOS (EXCEL / CSV)</button>
+        <button class="btn btn-secondary" onclick="restartGame()">🏠 VOLVER AL INICIO</button>
+    </div>
+
+</div>
+
+<script>
+// BANCO DE PREGUNTAS COMPLETO
+const ALL_QUESTIONS = [
+  {
+    "id": 1,
+    "pregunta": "EN CUAL INSTRUCTIVO ESTA LA ACTIVIDAD \"IDENTIFICAR LA RELACIÓN DEL SOLICITANTE CON EL PREDIO Y REVISAR LOS REQUISITOS DE LO ACREDITEN\"",
+    "correcta": "INSTRUCTIVO CALIDAD DEL SOLICITANTE",
+    "opciones": [
+      "INSTRUCTIVO CALIDAD DEL SOLICITANTE",
+      "INSTRUCTIVO RADICACIÓN MASIVA DE TRÁMITES NO INMEDIATOS RECIBIDOS POR CORRESPONDENCIA",
+      "INSTRUCTIVO GENERAR CERTIFICACIÓN CATASTRAL O CERTIFICADO INSCRIPCIÓN EN EL CENSO CATASTRAL",
+      "NINGUNA DE LAS ANTERIORES"
+    ],
+    "comercial": false,
+    "rosada": false
+  },
+  {
+    "id": 2,
+    "pregunta": "SEGUN EL INSTRUCTIVO \"GESTIÓN DE RADICACIONES PENDIENTES POR DOCUMENTOS, AUTOS DE ARCHIVO Y RECURSOS\", CUAL ES EL NUMERO DE LA ACTIVIDAD TRANSFERENCIA AUTO DE ARCHIVO",
+    "correcta": "206",
+    "opciones": ["206", "120", "207", "46"],
+    "comercial": false,
+    "rosada": false
+  },
+  {
+    "id": 3,
+    "pregunta": "EL EQUIPO DE NOTIFICACIONES O \"ENTREGAS\", EMPLEA PARA SU LABOR ESTOS DOS INSTRUCTIVOS:",
+    "correcta": "INSTRUCTIVO NOTIFICACION ELECTRONICA E INSTRUCTIVO NOTIFICACIÓN PERSONAL – NOTIFICACIÓN POR AVISO - PUBLICACIÓN NOTIFICACIÓN POR AVISO",
+    "opciones": [
+      "INSTRUCTIVO NOTIFICACION ELECTRONICA E INSTRUCTIVO NOTIFICACIÓN PERSONAL – NOTIFICACIÓN POR AVISO - PUBLICACIÓN NOTIFICACIÓN POR AVISO",
+      "INSTRUCTIVO CONTIGENCIA ATENCIÓN SIN SISTEMAS DE INFORMACIÓN E INSTRUCTIVO NOTIFICACIÓN POR AVISO",
+      "INSTRUCTIVO NOTIFICACIÓN PERSONAL E INSTRUCTIVO RADICACIÓN MASIVA DE TRÁMITES NO INMEDIATOS RECIBIDOS POR CORRESPONDENCIA"
+    ],
+    "comercial": false,
+    "rosada": false
+  },
+  {
+    "id": 4,
+    "pregunta": "EL INSTRUCTIVO CUYO OBJETIVO ES \" ATENDER LAS RADICACIONES DEVUELTAS POR LAS ÁREAS TÉCNICAS CORRESPONDIENTES A TRÁMITES NO INMEDIATOS, REALIZANDO LAS MODIFICACIONES NECESARIAS EN EL SISTEMA, ADEMÁS REGISTRAR Y CLASIFICAR EL TIPO DE DEVOLUCIÓN PARA SEGUIMIENTO Y CONTROL.\" CORRESPONDE A:",
+    "correcta": "INSTRUCTIVO GESTIÓN DE DEVOLUCIONES Y CORRECCIONES",
+    "opciones": [
+      "INSTRUCTIVO GESTIÓN DE DEVOLUCIONES Y CORRECCIONES",
+      "INSTRUCTIVO GESTIÓN DE RADICACIONES PENDIENTES POR DOCUMENTOS, AUTOS DE ARCHIVO Y RECURSOS",
+      "INSTRUCTIVO CONTIGENCIA ATENCIÓN SIN SISTEMAS DE INFORMACIÓN E INSTRUCTIVO NOTIFICACIÓN POR AVISO",
+      "NINGUNA DE LAS ANTERIORES"
+    ],
+    "comercial": false,
+    "rosada": false
+  },
+  {
+    "id": 5,
+    "pregunta": "LA ACTIVIDAD \"ATENDER, ASESORAR Y CONOCER LA NECESIDAD DEL CLIENTE EN EL PUNTO DE VENTA Y ESCUCHAR CUÁL ES SU NECESIDAD FRENTE A LA ADQUISICIÓN DE UN PRODUCTO Y/O SERVICIO PARA LA COMPRA...\" SE ENCUENTRA EN EL INSTRUCTIVO:",
+    "correcta": "INSTRUCTIVO DE VENTA DIRECTA",
+    "opciones": [
+      "INSTRUCTIVO DE VENTA DIRECTA",
+      "INSTRUCTIVO DE VENTA ACUERDOS COMERCIALES",
+      "INSTRUCTIVO DE FACTURACION",
+      "NINGUNA DE LAS ANTERIORES"
+    ],
+    "comercial": true,
+    "rosada": true
+  },
+  {
+    "id": 6,
+    "pregunta": "CUANTOS FORMATOS SE ENCUENTRAN VIGENTES EN EL PROCESO DE \"RELACIONAMIENTO ESTRATÉGICO\"?",
+    "correcta": "18",
+    "opciones": ["18", "10", "28", "NINGUNA DE LAS ANTERIORES"],
+    "comercial": false,
+    "rosada": false
+  },
+  {
+    "id": 7,
+    "pregunta": "SELECCIONE EL PROCESO AL CUAL PERTENCEN LA SPAC Y LA GCAC EN LA CADENA DE VALOR",
+    "correcta": "RELACIONAMIENTO ESTRATÉGICO",
+    "opciones": [
+      "RELACIONAMIENTO ESTRATÉGICO",
+      "GESTIÓN ESTRATEGICA DE PERSONAS",
+      "DIRECCIONAMIENTO ESTRATEGICO",
+      "NINGUNA DE LAS ANTERIORES"
+    ],
+    "comercial": true,
+    "rosada": false
+  },
+  {
+    "id": 8,
+    "pregunta": "EL FORMATO VIGENTE DE \"OFICIO\" ES:",
+    "correcta": "GDOC-07-FR-01 V.1",
+    "opciones": [
+      "GDOC-07-FR-01 V.1",
+      "GDOC-04-FR-01 V1",
+      "GDOC-07-FR-01 V.2",
+      "NINGUNA DE LAS ANTERIORES"
+    ],
+    "comercial": true,
+    "rosada": false
+  },
+  {
+    "id": 9,
+    "pregunta": "¿CUÁL ES EL OBJETIVO DEL PROCEDIMIENTO REES-PR-04?",
+    "correcta": "ATENDER, RADICAR Y DAR RESPUESTA A SOLICITUDES RELACIONADAS CON TRÁMITES CATASTRALES.",
+    "opciones": [
+      "ATENDER, RADICAR Y DAR RESPUESTA A SOLICITUDES RELACIONADAS CON TRÁMITES CATASTRALES.",
+      "GESTIONAR LA SATISFACCIÓN DE LOS CIUDADANOS",
+      "MEDIR LA CALIDAD DE LOS CANALES DE ATENCIÓN.",
+      "GESTIONAR LAS COMUNICACIONES OFICIALES."
+    ],
+    "comercial": false,
+    "rosada": false
+  },
+  {
+    "id": 10,
+    "pregunta": "CUÁL ES EL DOCUMENTO GUIA PARA RECIBIR, TRASLADAR, ASIGNAR, ATENDER Y DAR RESPUESTA A LAS PETICIONES, QUEJAS, RECLAMOS, SUGERENCIAS, DENUNCIAS, FELICITACIONES Y/O SOLICITUD DE INFORMACIÓN, PRESENTADAS POR LOS USUARIOS EN LOS CANALES DISPUESTOS POR LA UAECD.",
+    "correcta": "PROCEDIMIENTO ATENCIÓN PQRS",
+    "opciones": [
+      "PROCEDIMIENTO ATENCIÓN PQRS",
+      "INSTRUCTIVO GESTIÓN DE BTE",
+      "DOCUMENTO TECNICO DE ATENCION PQRS",
+      "NINGUNA DE LAS ANTERIORES"
+    ],
+    "comercial": false,
+    "rosada": false
+  },
+  {
+    "id": 11,
+    "pregunta": "¿CUÁL ES EL OBJETIVO PRINCIPAL DEL PROCEDIMIENTO REES-PR-12?",
+    "correcta": "COMERCIALIZAR Y FORMALIZAR LA VENTA DE PRODUCTOS Y SERVICIOS CATASTRALES",
+    "opciones": [
+      "COMERCIALIZAR Y FORMALIZAR LA VENTA DE PRODUCTOS Y SERVICIOS CATASTRALES",
+      "GESTIONAR LAS PQRS DE LA ENTIDAD.",
+      "GESTIONAR LA CONTRATACIÓN INTERNA.",
+      "ADMINISTRAR LA INFORMACIÓN GEOGRÁFICA."
+    ],
+    "comercial": true,
+    "rosada": true
+  },
+  {
+    "id": 12,
+    "pregunta": "CUAL ES EL CÓDIGO DEL PROCEDIMIENTO \" PROCEDIMIENTO ACCESO Y DISPOSICIÓN DE INFORMACIÓN \"",
+    "correcta": "REES-PR-09",
+    "opciones": ["REES-PR-09", "REES-IN-09", "REES-FR-09", "REES-PR-08"],
+    "comercial": true,
+    "rosada": true
+  },
+  {
+    "id": 13,
+    "pregunta": "CUAL ES EL NOMBRE DEL DOCUMENTO IDENTIFICADO CON EL CÓDIGO REES-DT-07",
+    "correcta": "DOCUMENTO TÉCNICO ESTRATEGIA COMERCIAL Y DE MERCADEO",
+    "opciones": [
+      "DOCUMENTO TÉCNICO ESTRATEGIA COMERCIAL Y DE MERCADEO",
+      "DOCUMENTO TÉCNICO MANUAL DE MARCA CATASTRAL",
+      "DOCUMENTO TÉCNICO MANUAL DE MARCA GO CATASTRAL",
+      "NINGUNA DE LAS ANTERIORES"
+    ],
+    "comercial": false,
+    "rosada": false
+  },
+  {
+    "id": 14,
+    "pregunta": "A QUE HACE REFERENCIA EL SIGUIENTE CÓDIGO \"REES-PR-##\"",
+    "correcta": "RELACIONAMIENTO ESTRATÉGICO - PROCEDIMIENTO - \"# CONSECUTIVO\"",
+    "opciones": [
+      "RELACIONAMIENTO ESTRATÉGICO - PROCEDIMIENTO - \"# CONSECUTIVO\"",
+      "RELACIONAMIENTO ESTRATÉGICO - PUNTO DE REFERENCIA - \"# CONSECUTIVO\"",
+      "REPOSITORIO ESTRATEGICO - PROCEDIMIENTO - \"# CONSECUTIVO\"",
+      "NINGUNO DE LOS ANTERIOIRES"
+    ],
+    "comercial": false,
+    "rosada": false
+  }
+];
+
+let playerName = "";
+let playerArea = "";
+let selectedQuestions = [];
+let userAnswersHistory = [];
+let currentIndex = 0;
+let score = 0;
+let gemsCollected = 0;
+let secondsElapsed = 0;
+let timerInterval = null;
+
+// ANIMACIÓN CANVAS
+let canvas, ctx;
+let animFrame = 0;
+let animState = "idle";
+let particles = [];
+
+function shuffleArray(array) {
+    let arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+}
+
+function startGame(area) {
+    const inputVal = document.getElementById('player-name').value.trim();
+    if (!inputVal) {
+        alert("POR FAVOR, INGRESA TU NOMBRE ANTES DE COMENZAR.");
+        return;
+    }
+    playerName = inputVal;
+    playerArea = area;
+
+    document.getElementById('hud-name').innerText = playerName;
+
+    let availableQuestions = [];
+    if (area === 'GCAC') {
+        availableQuestions = ALL_QUESTIONS.filter(q => q.comercial === true);
+    } else if (area === 'SPAC') {
+        availableQuestions = ALL_QUESTIONS.filter(q => q.rosada === false);
+    }
+
+    if (availableQuestions.length < 5) {
+        availableQuestions = ALL_QUESTIONS;
+    }
+
+    selectedQuestions = shuffleArray(availableQuestions).slice(0, 5);
+    userAnswersHistory = [];
+    
+    currentIndex = 0;
+    score = 0;
+    gemsCollected = 0;
+    secondsElapsed = 0;
+
+    for(let i = 1; i <= 5; i++) {
+        document.getElementById(`gem-${i}`).classList.remove('acquired');
+    }
+
+    showScreen('screen-game');
+    initCanvas();
+    startTimer();
+    renderQuestion();
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        secondsElapsed++;
+        document.getElementById('timer').innerText = `TIEMPO: ${secondsElapsed}S`;
+    }, 1000);
+}
+
+function renderQuestion() {
+    animState = "idle";
+    const feedbackBanner = document.getElementById('feedback-banner');
+    feedbackBanner.className = 'feedback-banner';
+    feedbackBanner.innerText = '';
+
+    const q = selectedQuestions[currentIndex];
+    document.getElementById('question-number').innerText = `ENIGMA ${currentIndex + 1} DE 5`;
+    document.getElementById('question-text').innerText = q.pregunta;
+    
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+
+    let shuffledOptions = shuffleArray(q.opciones);
+    shuffledOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => selectOption(btn, opt, q.correcta);
+        container.appendChild(btn);
+    });
+}
+
+function selectOption(clickedBtn, selectedOpt, correctOpt) {
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(b => b.disabled = true);
+
+    const feedbackBanner = document.getElementById('feedback-banner');
+    const isCorrect = selectedOpt === correctOpt;
+
+    // Guardar para la pantalla final
+    userAnswersHistory.push({
+        question: selectedQuestions[currentIndex].pregunta,
+        selected: selectedOpt,
+        correct: correctOpt,
+        isCorrect: isCorrect
+    });
+
+    if (isCorrect) {
+        score += 20;
+        gemsCollected++;
+        document.getElementById(`gem-${gemsCollected}`).classList.add('acquired');
+        clickedBtn.classList.add('correct-highlight');
+        
+        feedbackBanner.className = 'feedback-banner correct';
+        feedbackBanner.innerText = '¡RESPUESTA CORRECTA! HAS CONSEGUIDO UNA GEMA DEL SABER.';
+        animState = "attack_hit";
+    } else {
+        clickedBtn.classList.add('wrong-highlight');
+        
+        // Resaltar la opción correcta
+        buttons.forEach(b => {
+            if (b.innerText === correctOpt) {
+                b.classList.add('correct-highlight');
+            }
+        });
+
+        feedbackBanner.className = 'feedback-banner wrong';
+        feedbackBanner.innerText = `¡INCORRECTO! LA RESPUESTA CORRECTA ERA: "${correctOpt}"`;
+        animState = "attack_miss";
+    }
+
+    setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < 5) {
+            renderQuestion();
+        } else {
+            finishGame();
+        }
+    }, 2800); // Dar un poco más de tiempo para leer la respuesta correcta
+}
+
+function finishGame() {
+    clearInterval(timerInterval);
+    
+    saveGameData();
+
+    showScreen('screen-result');
+
+    const badge = document.getElementById('result-badge');
+    const title = document.getElementById('result-title');
+
+    document.getElementById('res-name').innerText = playerName;
+    document.getElementById('res-area').innerText = playerArea === 'GCAC' ? 'GERENCIA COMERCIAL Y ATENCIÓN AL CIUDADANO' : 'SUBGERENCIA DE PARTICIPACIÓN Y ATENCIÓN AL CIUDADANO';
+    document.getElementById('res-gems').innerText = `${gemsCollected} / 5`;
+    document.getElementById('res-score').innerText = `${score} / 100 PTS`;
+    document.getElementById('res-time').innerText = `${secondsElapsed} SEGUNDOS`;
+
+    // Renderizar resumen de revisión de preguntas
+    const reviewContainer = document.getElementById('review-container');
+    reviewContainer.innerHTML = '';
+    userAnswersHistory.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.innerHTML = `
+            <div style="font-weight: bold; color: #fbbf24;">${index + 1}. ${item.question}</div>
+            <div style="color: ${item.isCorrect ? '#34d399' : '#f87171'};">
+                TU RESPUESTA: ${item.selected} ${item.isCorrect ? '✔ (CORRECTO)' : '✖ (INCORRECTO)'}
+            </div>
+            ${!item.isCorrect ? `<div style="color: #38bdf8; font-weight: bold;">RESPUESTA CORRECTA: ${item.correct}</div>` : ''}
+        `;
+        reviewContainer.appendChild(div);
+    });
+
+    const finalCanvas = document.getElementById('finalBattleCanvas');
+    canvas = finalCanvas;
+    ctx = canvas.getContext('2d');
+
+    if (gemsCollected >= 4) {
+        title.innerText = "¡VICTORIA ÉPICA!";
+        badge.innerText = "¡HAS DERROTADO AL DRAGÓN CATASTRAL!";
+        badge.className = "badge badge-win";
+        animState = "win_animation";
+    } else {
+        title.innerText = "¡DERROTA EN LA MAZMORRA!";
+        badge.innerText = "¡EL DRAGÓN TE HA INCINERADO!";
+        badge.className = "badge badge-lose";
+        animState = "lose_animation";
+    }
+}
+
+// ALMACENAMIENTO Y TABLA DE POSICIONES
+function saveGameData() {
+    let history = JSON.parse(localStorage.getItem('dragon_leaderboard')) || [];
+    const newRecord = {
+        name: playerName,
+        area: playerArea,
+        gems: gemsCollected,
+        score: score,
+        time: secondsElapsed,
+        date: new Date().toLocaleString()
+    };
+    history.push(newRecord);
+    
+    history.sort((a, b) => b.gems - a.gems || a.time - b.time);
+    localStorage.setItem('dragon_leaderboard', JSON.stringify(history));
+}
+
+function showLeaderboardScreen() {
+    const history = JSON.parse(localStorage.getItem('dragon_leaderboard')) || [];
+    const tbody = document.getElementById('leaderboard-body');
+    tbody.innerHTML = '';
+
+    if (history.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">NO HAY REGISTROS AÚN</td></tr>';
+    } else {
+        history.forEach((rec, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${index + 1}</strong></td>
+                <td>${rec.name}</td>
+                <td>${rec.area}</td>
+                <td>💎 ${rec.gems}</td>
+                <td>${rec.score} PTS</td>
+                <td>${rec.time}s</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    showScreen('screen-leaderboard');
+}
+
+function exportToCSV() {
+    const history = JSON.parse(localStorage.getItem('dragon_leaderboard')) || [];
+    if (history.length === 0) {
+        alert("NO HAY DATOS PARA EXPORTAR");
+        return;
+    }
+
+    let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+    csvContent += "POSICIÓN,NOMBRE,ÁREA,GEMAS,PUNTAJE,TIEMPO (S),FECHA\n";
+
+    history.forEach((r, idx) => {
+        csvContent += `"${idx + 1}","${r.name}","${r.area}","${r.gems}","${r.score}","${r.time}","${r.date}"\n`;
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `REPORTE_DRAGON_CATASTRAL_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function restartGame() {
+    showScreen('screen-welcome');
+}
+
+// DIBUJO Y ANIMACIÓN CANVAS
+function initCanvas() {
+    canvas = document.getElementById('battleCanvas');
+    ctx = canvas.getContext('2d');
+    particles = [];
+    requestAnimationFrame(gameLoop);
+}
+
+function gameLoop() {
+    if (!canvas || !ctx) return;
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, 160, canvas.width, 40);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(0, 157, canvas.width, 3);
+
+    animFrame++;
+
+    if (animState === "idle") {
+        drawKnight(110, 115, false, false);
+        drawDragon(580, 75, false, false);
+    } 
+    else if (animState === "attack_hit") {
+        let shiftX = Math.sin(animFrame * 0.5) * 35;
+        drawKnight(110 + shiftX, 115, true, false);
+        drawDragon(580 + (Math.random() * 8 - 4), 75, false, true);
+        createSparkles(530, 80, 4);
+    } 
+    else if (animState === "attack_miss") {
+        drawKnight(110 + (Math.random() * 4 - 2), 115, false, true);
+        drawDragon(580, 75, true, false);
+        createFireParticles(510, 85, 120, 110, 10);
+    }
+    else if (animState === "win_animation") {
+        let progress = Math.min(1, (animFrame % 120) / 70);
+        let knightX = 110 + progress * 380;
+        let dragonFading = progress > 0.5;
+        let dragonDead = progress > 0.85;
+
+        drawDragon(580, 75, false, dragonFading, dragonDead);
+        drawKnight(knightX, 115, true, false);
+
+        if (progress > 0.45 && !dragonDead) {
+            createSparkles(550, 70, 8);
+        }
+    }
+    else if (animState === "lose_animation") {
+        drawDragon(580, 75, true, false);
+        createFireParticles(510, 85, 110, 110, 15);
+        drawKnight(110, 115, false, true, false, true);
+    }
+
+    updateAndDrawParticles();
+    requestAnimationFrame(gameLoop);
+}
+
+function createFireParticles(startX, startY, targetX, targetY, count) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: startX,
+            y: startY + (Math.random() * 20 - 10),
+            vx: - (5 + Math.random() * 9),
+            vy: (Math.random() * 4 - 2),
+            size: 6 + Math.random() * 12,
+            life: 1.0,
+            decay: 0.02 + Math.random() * 0.03,
+            color: Math.random() > 0.3 ? "#ef4444" : (Math.random() > 0.5 ? "#f97316" : "#facc15"),
+            type: "fire"
+        });
+    }
+}
+
+function createSparkles(x, y, count) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: x + (Math.random() * 40 - 20),
+            y: y + (Math.random() * 40 - 20),
+            vx: (Math.random() * 6 - 3),
+            vy: (Math.random() * 6 - 3),
+            size: 3 + Math.random() * 5,
+            life: 1.0,
+            decay: 0.04,
+            color: "#38bdf8",
+            type: "sparkle"
+        });
+    }
+}
+
+function updateAndDrawParticles() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        let p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        
+        if (p.type === "fire") {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+        ctx.restore();
+    }
+}
+
+function drawKnight(x, y, isAttacking, isHit, isDead = false, isIncinerating = false) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (isIncinerating) {
+        let tremble = Math.random() * 6 - 3;
+        ctx.translate(tremble, 0);
+
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(-12, -25, 24, 25);
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(-10, -42, 20, 18);
+
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.arc(0, -20, 22 + Math.random() * 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(0, -25, 14 + Math.random() * 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        return;
+    }
+
+    let breath = Math.sin(animFrame * 0.1) * 1.5;
+
+    ctx.fillStyle = "#b91c1c";
+    ctx.beginPath();
+    ctx.moveTo(-10, -35);
+    ctx.lineTo(-28, -5 + breath);
+    ctx.lineTo(-12, -5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-12, -12, 10, 14);
+    ctx.fillRect(2, -12, 10, 14);
+
+    ctx.fillStyle = isHit ? "#dc2626" : "#64748b";
+    ctx.beginPath();
+    ctx.moveTo(-14, -38);
+    ctx.lineTo(14, -38);
+    ctx.lineTo(10, -12);
+    ctx.lineTo(-10, -12);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(-3, -32, 6, 12);
+    ctx.fillRect(-7, -28, 14, 4);
+
+    ctx.fillStyle = isHit ? "#991b1b" : "#475569";
+    ctx.beginPath();
+    ctx.arc(0, -46 + breath * 0.5, 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(-8, -48 + breath * 0.5, 16, 5);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(-4, -47 + breath * 0.5, 5, 3);
+
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.moveTo(0, -60 + breath * 0.5);
+    ctx.quadraticCurveTo(-15, -65, -12, -48);
+    ctx.lineTo(0, -56);
+    ctx.fill();
+
+    if (isAttacking) {
+        ctx.fillStyle = "#d97706";
+        ctx.fillRect(-18, -35, 8, 18);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(8, -32, 18, 6);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(26, -34);
+        ctx.lineTo(65, -29);
+        ctx.lineTo(26, -24);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(24, -37, 4, 12);
+
+    } else {
+        ctx.fillStyle = "#d97706";
+        ctx.beginPath();
+        ctx.moveTo(8, -38);
+        ctx.lineTo(22, -38);
+        ctx.lineTo(18, -15);
+        ctx.lineTo(8, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(-4, -58, 4, 25);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(-8, -36, 12, 4);
+    }
+
+    ctx.restore();
+}
+
+function drawDragon(x, y, isBreathingFire, isHit, isDead = false) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (isDead) {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.ellipse(0, 30, 60, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ef4444";
+        ctx.font = "900 14px Montserrat, sans-serif";
+        ctx.fillText("💥 ¡DRAGÓN DERROTADO!", -70, 40);
+        ctx.restore();
+        return;
+    }
+
+    let breath = Math.sin(animFrame * 0.15) * 3;
+
+    ctx.strokeStyle = isHit ? "#dc2626" : "#047857";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(40, 20);
+    ctx.quadraticCurveTo(80, 10 + breath, 75, -20);
+    ctx.stroke();
+
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.moveTo(75, -20);
+    ctx.lineTo(85, -28);
+    ctx.lineTo(68, -32);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#064e3b";
+    ctx.beginPath();
+    ctx.moveTo(10, -10);
+    ctx.lineTo(55, -75 + breath);
+    ctx.lineTo(25, -20);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = isHit ? "#ef4444" : "#10b981";
+    ctx.beginPath();
+    ctx.ellipse(0, 10, 48, 35, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.ellipse(-18, 15, 20, 25, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = isHit ? "#dc2626" : "#059669";
+    ctx.beginPath();
+    ctx.moveTo(-20, -10);
+    ctx.quadraticCurveTo(-35, -40 + breath, -45, -45 + breath);
+    ctx.lineTo(-25, -50 + breath);
+    ctx.quadraticCurveTo(-10, -30, 5, -15);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-35, -55 + breath);
+    ctx.lineTo(-75, -45 + breath);
+    ctx.lineTo(-70, -25 + breath);
+    ctx.lineTo(-30, -35 + breath);
+    ctx.closePath();
+    ctx.fill();
+
+    if (isBreathingFire) {
+        ctx.beginPath();
+        ctx.moveTo(-70, -25 + breath);
+        ctx.lineTo(-65, -10 + breath);
+        ctx.lineTo(-45, -20 + breath);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.moveTo(-35, -52 + breath);
+    ctx.quadraticCurveTo(-25, -80 + breath, -10, -75 + breath);
+    ctx.lineTo(-30, -48 + breath);
+    ctx.fill();
+
+    ctx.fillStyle = isBreathingFire ? "#facc15" : "#f8fafc";
+    ctx.beginPath();
+    ctx.arc(-50, -42 + breath, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#000";
+    ctx.fillRect(-51, -44 + breath, 2, 5);
+
+    ctx.fillStyle = isHit ? "#b91c1c" : "#047857";
+    ctx.beginPath();
+    ctx.moveTo(-5, -15);
+    ctx.lineTo(40, -85 + breath * 1.5);
+    ctx.lineTo(15, -25);
+    ctx.lineTo(-5, -60 + breath * 1.5);
+    ctx.lineTo(-15, -15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-30, 38, 8, 12);
+    ctx.fillRect(-15, 40, 8, 12);
+    ctx.fillRect(10, 38, 8, 12);
+
+    ctx.restore();
+}
+</script>
+
+</body>
+</html>
